@@ -67,3 +67,66 @@ class RBTree:
 
         if x is self.root:
             self.root = y
+
+    def insert(self, key: int):
+        new = Node(key)
+        new.color = Color.RED
+        new.left = self.NIL
+        new.right = self.NIL
+        new.parent = self.NIL
+
+        if self.root is self.NIL:
+            self.root = new
+            self.insert_fixup(new)
+            return
+
+        parent = self.NIL
+        current = self.root
+        while current is not self.NIL:
+            parent = current
+            if key < current.key:
+                current = current.left
+            elif key > current.key:
+                current = current.right
+            else:
+                return
+
+        new.parent = parent
+        if key < parent.key:
+            parent.left = new
+        else:
+            parent.right = new
+
+        self.insert_fixup(new)
+
+    def insert_fixup(self, z: Node):
+        if z is self.root:
+            z.color = Color.BLACK
+            return
+
+        if z.parent.color == Color.BLACK:
+            return
+
+        parent = z.parent
+        grand = parent.parent
+        uncle = grand.left if grand.right is parent else grand.right
+        if uncle.color == Color.RED:
+            uncle.color = Color.BLACK
+            parent.color = Color.BLACK
+            grand.color = Color.RED
+            self.insert_fixup(grand)
+        else:
+            if grand.right is parent and parent.right is z:
+                parent.color = Color.BLACK
+                grand.color = Color.RED
+                self.left_rotate(grand)
+            elif grand.left is parent and parent.left is z:
+                parent.color = Color.BLACK
+                grand.color = Color.RED
+                self.right_rotate(grand)
+            elif grand.right is parent and parent.left is z:
+                self.right_rotate(parent)
+                self.insert_fixup(parent)
+            elif grand.left is parent and parent.right is z:
+                self.left_rotate(parent)
+                self.insert_fixup(parent)
