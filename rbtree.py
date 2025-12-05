@@ -130,3 +130,37 @@ class RBTree:
             elif grand.left is parent and parent.right is z:
                 self.left_rotate(parent)
                 self.insert_fixup(parent)
+
+    def search(self, key: int) -> Node | None:
+        current = self.root
+        while current is not self.NIL:
+            if key < current.key:
+                current = current.left
+            elif key > current.key:
+                current = current.right
+            else:
+                return current
+
+        return None
+
+    def inorder(self) -> list[int]:
+        results = []
+        stack = []
+
+        current: Node = self.root
+        while stack or current is not self.NIL:
+            while current is not self.NIL:
+                stack.append(current)
+                current = current.left
+
+            current = stack.pop()
+            results.append(current.key)
+            current = current.right
+
+        return results
+
+    def minimum(self, node: Node) -> Node:
+        current = node
+        while current.left is not self.NIL:
+            current = current.left
+        return current
