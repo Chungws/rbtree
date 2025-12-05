@@ -25,3 +25,45 @@ class RBTree:
         self.NIL = Node(None)
         self.NIL.color = Color.BLACK
         self.root = self.NIL
+
+    def left_rotate(self, x: Node):
+        if x.right is self.NIL:
+            return
+
+        y = x.right
+
+        y.parent = x.parent
+        if x.parent.left is x:
+            x.parent.left = y
+        elif x.parent.right is x:
+            x.parent.right = y
+        x.parent = y
+
+        x.right = y.left
+        if y.left is not self.NIL:
+            y.left.parent = x
+        y.left = x
+
+        if x is self.root:
+            self.root = y
+
+    def right_rotate(self, x: Node):
+        if x.left is self.NIL:
+            return
+
+        y = x.left
+
+        y.parent = x.parent
+        if x.parent.left is x:
+            x.parent.left = y
+        elif x.parent.right is x:
+            x.parent.right = y
+        x.parent = y
+
+        x.left = y.right
+        if y.right is not self.NIL:
+            y.right.parent = x
+        y.right = x
+
+        if x is self.root:
+            self.root = y
