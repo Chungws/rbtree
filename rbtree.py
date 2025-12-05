@@ -164,3 +164,145 @@ class RBTree:
         while current.left is not self.NIL:
             current = current.left
         return current
+
+    def transplant(self, u: Node, v: Node):
+        if u.parent is self.NIL:
+            self.root = v
+            return
+
+        if u.parent.left is u:
+            u.parent.left = v
+        elif u.parent.right is u:
+            u.parent.right = v
+        v.parent = u.parent
+
+    def delete(self, key: int):
+        z = self.search(key)
+        if z is None:
+            return
+
+        if z.left is self.NIL and z.right is self.NIL:
+            if z is self.root:
+                self.root = self.NIL
+                return
+
+            if z.parent.left is z:
+                z.parent.left = self.NIL
+            else:
+                z.parent.right = self.NIL
+
+            if z.color == Color.BLACK:
+                self.NIL.parent = z.parent
+                self.delete_fixup(self.NIL)
+                self.NIL.parent = None
+        elif z.left is not self.NIL and z.right is not self.NIL:
+            y = self.minimum(z.right)
+            y_orig_color = y.color
+            x = y.right
+
+            if y.parent is not z:
+                self.transplant(y, y.right)
+                y.right = z.right
+                y.right.parent = y
+            else:
+                x.parent = y
+
+            self.transplant(z, y)
+            y.left = z.left
+            y.left.parent = y
+            y.color = z.color
+
+            if y_orig_color == Color.BLACK:
+                self.delete_fixup(x)
+        else:
+            child = z.left if z.left is not self.NIL else z.right
+            self.transplant(z, child)
+            if z.color == Color.BLACK:
+                self.delete_fixup(child)
+
+    def delete_fixup(self, x: Node):
+        if x.color == Color.RED:
+            x.color = Color.BLACK
+            return
+
+        if x is self.root:
+            return
+
+        parent = x.parent
+        sibling = parent.left if parent.right is x else parent.right
+
+        if sibling.color == Color.RED:
+            sibling.color = Color.BLACK
+            parent.color = Color.RED
+            if parent.right is x:
+                self.right_rotate(parent)
+            else:
+                self.left_rotate(parent)
+            self.delete_fixup(x)
+            return
+
+        if sibling.left.color == Color.BLACK and sibling.right.color == Color.BLACK:
+            sibling.color = Color.RED
+            if parent.color == Color.RED:
+                parent.color = Color.BLACK
+                return
+            if parent is self.root:
+                return
+            self.delete_fixup(parent)
+            return
+
+        if (
+            parent.left is x
+            and sibling.left.color == Color.RED
+            and sibling.right.color == Color.BLACK
+        ):
+            sibling.color, sibling.left.color = sibling.left.color, sibling.color
+            self.right_rotate(sibling)
+            self.delete_fixup(x)
+        elif (
+            parent.right is x
+            and sibling.right.color == Color.RED
+            and sibling.left.color == Color.BLACK
+        ):
+            sibling.color, sibling.right.color = sibling.right.color, sibling.color
+            self.left_rotate(sibling)
+            self.delete_fixup(x)
+        elif parent.left is x and sibling.right.color == Color.RED:
+            sibling.color = parent.color
+            parent.color = Color.BLACK
+            sibling.right.color = Color.BLACK
+            self.left_rotate(parent)
+        elif parent.right is x and sibling.left.color == Color.RED:
+            sibling.color = parent.color
+            parent.color = Color.BLACK
+            sibling.left.color = Color.BLACK
+            self.right_rotate(parent)
+
+    def __str__(self):
+        if self.root is self.NIL:
+            return "(empty)"
+
+        lines = []
+        self._build_tree_string(self.root, "", True, lines)
+        return "\n".join(lines)
+
+    def _build_tree_string(
+        self,
+        node: Node,
+        prefix: str,
+        is_last: bool,
+        lines: list[str],
+    ):
+        color = "R" if node.color == Color.RED else "B"
+        lines.append(prefix + ("└── " if is_last else "├── ") + f"{node.key}({color})")
+
+        children = []
+        if node.left is not self.NIL:
+            children.append(("L", node.left))
+        if node.right is not self.NIL:
+            children.append(("R", node.right))
+
+        for i, (_, child) in enumerate(children):
+            is_last_child = i == len(children) - 1
+            new_prefix = prefix + ("    " if is_last else "│   ")
+            self._build_tree_string(child, new_prefix, is_last_child, lines)
